@@ -45,6 +45,17 @@ service cloud.firestore {
       allow update, delete: if isG();
     }
 
+    // Link de convite do Personal (fixo, sem validade). O id do documento é o segredo do link:
+    // qualquer usuário logado lê um link pelo id exato (para aceitar), mas só o dono lista os seus.
+    // "Gerar novo link" cria outro documento e apaga o anterior.
+    match /linksConvite/{token} {
+      allow get: if signed();
+      allow list: if isG() || (signed() && antigo().personalId == me());
+      allow create: if isG() || (isP() && novo().personalId == me() && token.size() >= 10);
+      allow update: if false;
+      allow delete: if isG() || (signed() && antigo().personalId == me());
+    }
+
     // Denúncias de perfis na busca: qualquer usuário cria; só o gestor lê e trata.
     match /denuncias/{id} {
       allow create: if signed() && novo().autorId == me() && novo().status == 'aberta';
@@ -72,9 +83,14 @@ service cloud.firestore {
 
     match /vinculos/{id} {
       allow read: if isG() || (signed() && (antigo().get('alunoId', '') == me() || emailOK(antigo()) || antigo().get('personalId', '') == me()));
-      allow create: if isG() || (signed() && novo().status == 'pendente' && (
+      allow create: if isG() || (signed() && ((novo().status == 'pendente' && (
             (novo().iniciadoPor == 'aluno' && novo().alunoId == me() && exists(pth('personais', novo().personalId)))
-         || (novo().iniciadoPor == 'personal' && isP() && novo().personalId == me())));
+         || (novo().iniciadoPor == 'personal' && isP() && novo().personalId == me())))
+         // Aceite de link de convite: o convite partiu do Personal, então o vínculo já nasce ativo.
+         || (novo().status == 'ativo' && novo().iniciadoPor == 'link' && novo().alunoId == me()
+            && novo().personalId != me() && novo().get('token', '') != ''
+            && exists(pth('personais', novo().personalId))
+            && get(pth('linksConvite', novo().token)).data.personalId == novo().personalId)));
       allow update: if isG() || (signed() && novo().personalId == antigo().personalId && (
             (souAluno(antigo()) && novo().alunoId == me() && (
                  (antigo().status == 'pendente' && antigo().iniciadoPor == 'personal' && novo().status in ['ativo', 'recusado'])

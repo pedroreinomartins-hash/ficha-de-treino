@@ -105,6 +105,7 @@ const S={perfis:[],fichas:[],sessions:[],personais:[],vinculos:[],academias:[],p
  sel:null,sub:'fichas',edit:null,back:'fichas',form:null,conf:null,newF:null,confirmEnd:false,confirmDel:null,
  chartEx:LS.get('ft.chartEx',''),evoF:'ativa',fb:null,fbv:null,cloud:false,ready:false,imp:null,vid:null,
  coms:{},active:LS.get('ft4.active',null)};
+if(clGet())S.auth.mode='criar';
 const cacheCol=()=>{};
 const saveActive=()=>{LS.set('ft4.active',S.active);if(typeof andSync==='function')andSync()};
 
@@ -124,7 +125,7 @@ function precisaConfirmar(u){return !!u&&!u.emailVerified&&!S.g&&(u.providerData
 const SENHA_REGRA='A senha precisa ter pelo menos 8 caracteres, com letras e números.';
 function senhaOK(x){x=x||'';return x.length>=8&&/[A-Za-z]/.test(x)&&/\d/.test(x)}
 async function onAuth(u){
- unsubs.forEach(f=>f());unsubs=[];if(modP.un)modP.un();modP={pid:null,un:null};for(const k in SRC)delete SRC[k];S.perfis=[];S.fichas=[];S.sessions=[];S.personais=[];S.vinculos=[];S.academias=[];S.pubs=[];S.pp=null;S.ac=null;S.inv=null;
+ unsubs.forEach(f=>f());unsubs=[];if(modP.un)modP.un();modP={pid:null,un:null};for(const k in SRC)delete SRC[k];S.perfis=[];S.fichas=[];S.sessions=[];S.personais=[];S.vinculos=[];S.academias=[];S.pubs=[];S.pp=null;S.ac=null;S.inv=null;S.linkTok=undefined;S.cl=null;
  S.needVerify=false;
  if(!u){S.me=null;S.g=false;S.p=false;S.ready=true;S.view='login';render();return}
  S.me=u.uid;S.ready=false;render();
@@ -322,6 +323,7 @@ function viewLogin(){const A=S.auth,cad=A.mode==='criar',rec=A.mode==='senha';
  ${rec?'':`<button class="btn gbtn" type="button" data-act="google" ${A.busy?'disabled':''}><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar com Google</button>
  <div class="or"><span>ou com e-mail e senha</span></div>
  <div class="subtabs"><button data-act="amode" data-v="entrar" class="${!cad?'on':''}">Entrar</button><button data-act="amode" data-v="criar" class="${cad?'on':''}">Criar conta</button></div>`}
+ ${clGet()&&!rec?`<div class="note good">Você recebeu um convite de Personal. ${cad?'Crie sua conta':'Entre na sua conta'} para aceitar.</div>`:''}
  <form class="panel" id="authForm" novalidate>
   ${rec?'<h2>Redefinir senha</h2><div class="small muted">Enviaremos um link para o seu e-mail.</div>':''}
   ${cad?`<div class="field"><label class="lbl" for="au-nome">Seu nome</label><input id="au-nome" class="txt" autocomplete="name" value="${esc(A.nome)}" placeholder="Ex.: P. Augusto"></div>`:''}
@@ -642,7 +644,7 @@ function historico(aid){
  return `<section class="panel" style="gap:0">${list||'<div class="empty">Nenhum treino salvo ainda.</div>'}</section>`}
 
 /* ================= Personal ================= */
-function codigoCard(){const c=S.pdoc?.codigo;if(!c)return '';return `<section class="panel" style="gap:6px"><div class="eyebrow">Seu código de convite</div><div class="row"><b class="num grow" style="font-size:34px;letter-spacing:.08em">${esc(c)}</b><button class="btn sm ghost" data-act="copycode" data-v="${esc(c)}">Copiar</button></div><div class="small muted">O aluno informa este código em Meu perfil para entrar na sua carteira.</div></section>`}
+function codigoCard(){const c=S.pdoc?.codigo;if(!c)return linkCard();return linkCard()+`<section class="panel" style="gap:6px"><div class="eyebrow">Seu código de convite</div><div class="row"><b class="num grow" style="font-size:34px;letter-spacing:.08em">${esc(c)}</b><button class="btn sm ghost" data-act="copycode" data-v="${esc(c)}">Copiar</button></div><div class="small muted">Outra opção: o aluno informa este código em Meu perfil e você aprova o pedido.</div></section>`}
 function alunosBody(){
  const ws=weekStart(Date.now());let al=alunos(),inat=alunos(true).filter(p=>p.ativo===false);
  if(S.g&&S.gf){const f=x=>S.gf==='-'?!x.personalId:x.personalId===S.gf;al=al.filter(f);inat=inat.filter(f)}
@@ -689,6 +691,7 @@ function render0(){
  if(S.needVerify)return viewVerificar();
  if(!S.ready)return viewSplash();
  if(ME()&&!ME().aceite)return viewTermos();
+ {const cv=conviteLinkGate();if(cv)return cv}
  if(S.view==='login')S.view=PM()?'alunos':'inicio';
  if(S.view==='treino'&&!myActive())S.view='inicio';
  const v=S.view;

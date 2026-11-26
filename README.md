@@ -57,6 +57,7 @@ O gestor vê todos os Personais e alunos, libera novos Personais e transfere alu
 - **Vínculo sempre com aceite:**
   - o **aluno solicita** pela busca ou pelo código do Personal, e o Personal aceita ou recusa no painel;
   - o **Personal convida** por e-mail ou cadastrando o aluno, e o aluno aceita ou recusa em **Meu perfil**, marcando a autorização de acesso aos dados (consentimento registrado com data e texto, conforme a LGPD).
+  - o **Personal envia o link de convite** (painel **Alunos → Link de convite**, botões *WhatsApp* e *Copiar link*). Quem abre o link cria a conta ou entra, vê quem convidou e, ao aceitar marcando a autorização, já entra na carteira do Personal, sem nova aprovação. O link é fixo e não expira; **Gerar novo link** troca o endereço e o anterior para de funcionar. O convite fica guardado no aparelho durante o cadastro e a confirmação de e-mail. Se o aluno já tiver outro Personal, o app avisa que esse acompanhamento será encerrado.
 - **Encerrar:** aluno (Meu perfil) ou Personal (aluno → Cadastro) encerram a qualquer momento; o Personal perde o acesso na hora.
 - **Transferir:** o gestor pode mudar o Personal responsável em **Gestão → Alunos → aluno → Cadastro**, com a concordância do aluno.
 - **Modelos e visibilidade:** o aluno vê as fichas que ele mesmo criou, as que o Personal montou para ele, os modelos básicos do app e os do gestor (para todos). Os modelos do Personal são privados por padrão; marcando **Disponível para meus alunos** no modelo, eles passam a aparecer para os alunos dele em *Nova ficha → Começar com*. Fichas de um aluno nunca aparecem para outros alunos.
@@ -203,6 +204,7 @@ Abra o endereço no Chrome, toque em **⋮** e depois em **Instalar app** (ou **
 | `js/aulas.js` | Aulas do Personal: contratos, presença, faltas, reposições, renovações, planos, pagamentos e Pix |
 | `js/pdf.js` | Exportação da ficha e do relatório de progressão em PDF |
 | `js/comunidades.js` | Comunidades: mural, aprovação, ranking e desafios |
+| `js/convite.js` | Link de convite do Personal (fixo, aceite direto pelo aluno) |
 | `js/recursos.js` | Técnicas avançadas, aniversário, vencimento, avisos ao Personal e condução do treino |
 | `ROADMAP.md` | Atualizações futuras combinadas |
 | `firestore.rules` | Regras de acesso ao banco |
