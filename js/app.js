@@ -53,7 +53,7 @@ const TPL_TEND={id:'f-tendinite',nome:'Full Body ABC – tendinite (anterior)',s
 ]};
 const LEGACY={};TPL_TEND.treinos.forEach(t=>t.ex.forEach(e=>LEGACY[e.id]=e.n));
 const LIB=['Abdominal infra','Abdominal na polia','Abdominal supra','Agachamento livre','Agachamento no Smith','Agachamento sumô','Bicicleta ergométrica (aquecimento)','Cadeira abdutora','Cadeira adutora','Cadeira extensora','Cadeira flexora','Crossover','Crucifixo com halteres','Crucifixo na polia','Crucifixo inverso','Desenvolvimento com barra','Desenvolvimento com halteres (sentado)','Desenvolvimento na máquina','Elevação frontal','Elevação lateral','Elevação lateral na polia','Elevação pélvica','Elíptico','Encolhimento com halteres','Esteira (caminhada)','Face pull','Flexora sentada','Glúteo na polia','Hip thrust','Leg press 45°','Leg press horizontal','Levantamento terra','Mesa flexora','Panturrilha em pé','Panturrilha no leg press','Panturrilha sentada','Peck deck','Prancha','Prancha lateral','Pull-through na polia','Pulldown com braços estendidos','Puxada alta pela frente','Puxada com triângulo','Remada articulada','Remada baixa','Remada cavalinho','Remada curvada','Remada unilateral','Rosca alternada','Rosca concentrada','Rosca direta','Rosca martelo','Rosca Scott','Spanish squat (com faixa)','Stiff com halteres','Supino declinado','Supino inclinado com barra','Supino inclinado com halteres','Supino máquina','Supino reto com barra','Supino reto com halteres','Tríceps corda','Tríceps francês','Tríceps na polia','Tríceps testa','Mergulho no banco'];
-const APP_VERSAO='2026.11.23-1';
+const APP_VERSAO='2026.12.17-1';
 const IMG_BASE='https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
 
 /* ================= Utilidades ================= */
@@ -516,7 +516,7 @@ function viewTreino(){
  const tectag=tc&&!tc.grupo?`<span class="tag tec">${esc(tc.n)}</span>`:'';
  const tecInfo=g?`<div class="tecinfo"><b>${esc(GI.nome)}:</b> ${g.map(j=>esc(L[j].n)).join(' + ')}. ${GI.dx?'Descanso de '+mmss(GI.dx)+' entre os exercícios':'Sem descanso entre os exercícios'}; ${mmss(GI.dr)} de descanso ao fim de cada rodada.</div>`:tc?`<div class="tecinfo"><b>${esc(tc.n)}:</b> ${esc(tc.d)}</div>`:'';
  const cond=a.cond?`<div class="note info">Você está conduzindo o treino de <b>${esc(a.alunoNome)}</b>. Os registros vão para o histórico do aluno.</div>`:'';
- return `<main class="wrap" style="padding-bottom:${a.restEnd?'380px':'40px'}">
+ return `<main class="wrap" style="padding-bottom:${a.restEnd?'200px':'40px'}">
  <header class="shead">${letter(a.letra)}<div class="grow"><div class="clock" id="elapsed">${hms((Date.now()-a.inicio)/1000)}</div><div class="small muted" id="wakeTag">${wake?'Tela ativa':'Tela pode apagar'}</div></div><button class="btn sm ghost" data-act="tab" data-v="inicio">Menu</button><button class="btn sm danger" data-act="endask">Encerrar</button></header>
  ${confirm}${cond}<div class="strip">${strip}</div>${exLista()}
  <section class="panel" id="exCard">
@@ -569,9 +569,9 @@ function painBlock(v){
  const msg=v==null?'':v<=2?'<div class="note good">0 a 2: geralmente aceitável. Siga o plano.</div>':v<=4?'<div class="note warn">3 a 4: monitore e reduza carga ou amplitude se não ceder.</div>':'<div class="note bad">5 ou mais: interrompa ou modifique o exercício.</div>';
  return `<section class="panel"><div class="eyebrow">Dor durante o exercício</div><div class="pain">${btns}</div>${msg}</section>`}
 function restSheet(){const a=S.active,nx=curEx(),n=(a.ex[nx.id]?.sets.length||0)+1;
- return `<div class="sheet" id="sheet"><div class="in"><div class="eyebrow">Descanso</div>
- <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="var(--sunk)" stroke-width="8"/><circle id="ringArc" cx="60" cy="60" r="54" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="0"/></svg><div class="t"><div><b id="restClock">${mmss(a.restTotal)}</b><span id="restLbl">de ${mmss(a.restTotal)}</span></div></div></div>
- <div class="small muted" style="text-align:center">A seguir: <b style="color:var(--ink)">${esc(nx.n)}</b> · série ${Math.min(n,nx.s)} de ${nx.s}</div>
+ return `<div class="sheet" id="sheet"><div class="in">
+ <div class="rtop"><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="var(--sunk)" stroke-width="10"/><circle id="ringArc" cx="60" cy="60" r="54" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="0"/></svg><div class="t"><b id="restClock">${mmss(a.restTotal)}</b></div></div>
+ <div class="rinfo"><div class="eyebrow" id="restLbl">Descanso de ${mmss(a.restTotal)}</div><div class="small muted">A seguir: <b style="color:var(--ink)">${esc(nx.n)}</b> · série ${Math.min(n,nx.s)} de ${nx.s}</div></div></div>
  <div class="acts"><button class="btn" data-act="restadj" data-v="-15">−15 s</button><button class="btn" data-act="restadj" data-v="15">+15 s</button><button class="btn primary" data-act="restskip" id="restBtn">Pular descanso</button></div>
  </div></div>`}
 
