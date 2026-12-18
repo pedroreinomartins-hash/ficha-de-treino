@@ -53,7 +53,7 @@ const TPL_TEND={id:'f-tendinite',nome:'Full Body ABC – tendinite (anterior)',s
 ]};
 const LEGACY={};TPL_TEND.treinos.forEach(t=>t.ex.forEach(e=>LEGACY[e.id]=e.n));
 const LIB=['Abdominal infra','Abdominal na polia','Abdominal supra','Agachamento livre','Agachamento no Smith','Agachamento sumô','Bicicleta ergométrica (aquecimento)','Cadeira abdutora','Cadeira adutora','Cadeira extensora','Cadeira flexora','Crossover','Crucifixo com halteres','Crucifixo na polia','Crucifixo inverso','Desenvolvimento com barra','Desenvolvimento com halteres (sentado)','Desenvolvimento na máquina','Elevação frontal','Elevação lateral','Elevação lateral na polia','Elevação pélvica','Elíptico','Encolhimento com halteres','Esteira (caminhada)','Face pull','Flexora sentada','Glúteo na polia','Hip thrust','Leg press 45°','Leg press horizontal','Levantamento terra','Mesa flexora','Panturrilha em pé','Panturrilha no leg press','Panturrilha sentada','Peck deck','Prancha','Prancha lateral','Pull-through na polia','Pulldown com braços estendidos','Puxada alta pela frente','Puxada com triângulo','Remada articulada','Remada baixa','Remada cavalinho','Remada curvada','Remada unilateral','Rosca alternada','Rosca concentrada','Rosca direta','Rosca martelo','Rosca Scott','Spanish squat (com faixa)','Stiff com halteres','Supino declinado','Supino inclinado com barra','Supino inclinado com halteres','Supino máquina','Supino reto com barra','Supino reto com halteres','Tríceps corda','Tríceps francês','Tríceps na polia','Tríceps testa','Mergulho no banco'];
-const APP_VERSAO='2026.12.17-1';
+const APP_VERSAO='2026.12.18-1';
 const IMG_BASE='https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
 
 /* ================= Utilidades ================= */
@@ -353,7 +353,8 @@ function fbPanel(){const s=S.sessions.find(x=>x.id===S.fb);if(!s)return '';const
  return `<section class="form"><div class="eyebrow">Treino ${esc(s.letra)} salvo · ${Math.round(s.dur/60)} min${pc?' · conduzido por você':''}</div>${pc?'':metaMsgHTML()}<h2>${pc?'Como o aluno avaliou o treino?':'Como foi o treino?'}</h2>${pc?'':checkinBox(s)}
  <div class="field"><span class="lbl">Esforço percebido (1 = muito leve · 10 = máximo)</span><div class="pse">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-act="fbv" data-v="${n}" class="${S.fbv===n?'sel':''}">${n}</button>`).join('')}</div></div>
  <div class="field"><label class="lbl" for="fb-txt">${pc?'Observação sobre o treino (opcional)':'Recado para o Personal (opcional)'}</label><textarea id="fb-txt" class="txt" placeholder="Ex.: senti incômodo no leg press na última série"></textarea></div>
- <div class="nav2"><button class="btn ghost" data-act="fbskip">Pular</button><button class="btn primary" data-act="fbsave">Enviar</button></div></section>`}
+ <div class="nav2"><button class="btn ghost" data-act="fbskip">Pular</button><button class="btn primary" data-act="fbsave">Enviar</button></div>
+ <button class="btn ghost" data-act="ftopen" data-v="${s.id}">📸 Foto do treino para compartilhar</button></section>`}
 function diaFeito(t){const i=(new Date(t).getDay()+6)%7;return (i>=5?'no ':'na ')+DIAS[i].toLowerCase()}
 function saudacao(){const h=new Date().getHours();return h>=5&&h<12?'Bom dia':h>=12&&h<18?'Boa tarde':'Boa noite'}
 /* Faixa colorida do topo das telas do aluno: marca, saudação/título e o Personal vinculado. */
@@ -638,7 +639,7 @@ function historico(aid){
  const ss=sessDe(aid);
  const list=ss.map(s=>{const lines=(s.corrida?`<div class="l"><span>${fmtDist(s.corrida.dist)} em ${fmtHMS(s.corrida.tempo)}</span><span>${fmtRitmo(s.corrida.ritmo)}${s.corrida.fc?' · FC '+s.corrida.fc:''}${s.corrida.dor!=null?' · dor '+s.corrida.dor:''}${s.corrida.fonte&&s.corrida.fonte!=='manual'&&s.corrida.fonte!=='plano'?' · '+s.corrida.fonte.toUpperCase():''}</span></div>`:'')+Object.values(s.ex||{}).map(r=>`<div class="l"><span>${esc(r.n)}${r.dor!=null?` · dor ${r.dor}`:''}</span><span>${r.sets.map(x=>fmtSet(x,1)).join(' · ')}</span></div>`).join('')+(s.pulados?.length?`<div class="l"><span class="muted">Pulados</span><span>${esc(s.pulados.join(', '))}</span></div>`:'')+(s.conduzidoPor?`<div class="small muted">Treino conduzido pelo Personal ${esc(s.conduzidoNome||'')}</div>`:'');
   const fb=s.feedback?`<div class="fb">${s.feedback.pse?`Esforço ${s.feedback.pse}/10`:''}${s.feedback.txt?`${s.feedback.pse?' · ':''}“${esc(s.feedback.txt)}”`:''}</div>`:'';
-  const del=S.confirmDel===s.id?`<div class="nav2"><button class="btn sm danger" data-act="delok" data-v="${s.id}">Excluir de vez</button><button class="btn sm ghost" data-act="delno">Manter</button></div>`:`<button class="btn sm ghost" data-act="del" data-v="${s.id}" style="align-self:flex-start">Excluir treino</button>`;
+  const del=S.confirmDel===s.id?`<div class="nav2"><button class="btn sm danger" data-act="delok" data-v="${s.id}">Excluir de vez</button><button class="btn sm ghost" data-act="delno">Manter</button></div>`:`<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm ghost" data-act="ftopen" data-v="${s.id}">📸 Foto do treino</button><button class="btn sm ghost" data-act="del" data-v="${s.id}">Excluir treino</button></div>`;
   const fn=ficha(s.fichaId)?.nome;
   return `<details ${S.confirmDel===s.id?'open':''}><summary>${letter(s.letra,'s')}<div class="grow"><b>${dataLonga(s.inicio)}</b><div class="small muted">${new Date(s.inicio).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} · ${Math.round(s.dur/60)} min${s.feedback?.pse?` · esforço ${s.feedback.pse}`:''}${s.dor24?` · dor em 24 h: ${s.dor24}`:''}${s._p&&!S.cloud?' · aguardando envio':''}</div>${fn?`<div class="small muted">${esc(fn)}</div>`:''}</div><span class="muted">›</span></summary><div class="det">${fb}${lines||'<span class="muted">Sem séries registradas.</span>'}${del}</div></details>`}).join('');
  return `<section class="panel" style="gap:0">${list||'<div class="empty">Nenhum treino salvo ainda.</div>'}</section>`}
@@ -696,6 +697,7 @@ function render0(){
  if(S.view==='treino'&&!myActive())S.view='inicio';
  const v=S.view;
  if(v==='treino'&&myActive())return myActive().tipo==='corrida'?viewCorrida():viewTreino();
+ if(v==='fototreino')return viewFotoTreino();
  if(v==='perfil')return viewPerfil();
  if(v==='comunidade')return viewComunidades();
  if(v==='aulas')return viewAulas();
@@ -720,7 +722,7 @@ function alvo(k){const a=S.active;if(!a)return [null];
  if(k==='as'||k==='akg'||k==='ahold')return [S.adj?.d,k.slice(1)];
  return [draft(curEx()),k]}
 function render(){
- aplicaTema();$('#app').innerHTML=render0();if(S.crop&&typeof cropLiga==='function')cropLiga();tick();
+ aplicaTema();$('#app').innerHTML=render0();if(S.crop&&typeof cropLiga==='function')cropLiga();if(S.view==='fototreino'&&typeof ftLiga==='function')ftLiga();tick();
  const sel=$('#exSel');if(sel)sel.onchange=()=>{S.chartEx=sel.value;LS.set('ft.chartEx',sel.value);render()};
  const gs=$('#gfSel');if(gs)gs.onchange=()=>{S.gf=gs.value;render()};
  const es=$('#evoSel');if(es)es.onchange=()=>{S.evoF=es.value;render()};
